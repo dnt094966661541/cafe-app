@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "cafe_app (Android emulator)",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "emulator-5554"
+        },
+        {
+            "name": "cafe_app (chọn thiết bị)",
+            "request": "launch",
+            "type": "dart"
+        }
+    ]
+}
