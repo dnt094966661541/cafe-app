@@ -27,8 +27,10 @@ class AppTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(fontSize: 13, color: AppColors.dark)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 13, color: AppColors.dark),
+        ),
         const SizedBox(height: 6),
         TextField(
           controller: controller,

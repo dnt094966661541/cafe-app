@@ -8,7 +8,7 @@ import 'menu_screen.dart';
 import 'orders_screen.dart';
 import 'profile_screen.dart';
 
-/// Khung chính sau khi đăng nhập: 4 tab với thanh điều hướng ở dưới.
+/// Khung chính của khách sau khi đăng nhập: 4 tab với thanh điều hướng ở dưới.
 class MainShell extends StatelessWidget {
   const MainShell({super.key});
 

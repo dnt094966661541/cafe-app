@@ -5,6 +5,7 @@ import '../providers/auth_provider.dart';
 import '../theme.dart';
 import '../utils.dart';
 import '../widgets/app_text_field.dart';
+import 'forgot_password_screen.dart';
 import 'sign_up_screen.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -32,7 +33,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final phone = _phone.text.trim();
     final pass = _password.text;
 
-    if (!phoneRegex.hasMatch(phone)) {
+    if (!isValidPhone(phone)) {
       setState(() => _error = 'Số điện thoại không hợp lệ (ví dụ: 0901234567)');
       return;
     }
@@ -68,14 +69,19 @@ class _SignInScreenState extends State<SignInScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Chào mừng trở lại',
-                  style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.dark)),
+              const Text(
+                'Chào mừng trở lại',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.dark,
+                ),
+              ),
               const SizedBox(height: 6),
-              const Text('Đăng nhập bằng số điện thoại để tiếp tục',
-                  style: TextStyle(fontSize: 14, color: AppColors.muted)),
+              const Text(
+                'Đăng nhập bằng số điện thoại để tiếp tục',
+                style: TextStyle(fontSize: 14, color: AppColors.muted),
+              ),
               const SizedBox(height: 24),
               AppTextField(
                 label: 'Số điện thoại',
@@ -91,16 +97,36 @@ class _SignInScreenState extends State<SignInScreen> {
                 hint: 'Ít nhất 6 ký tự',
                 obscure: _hidden,
                 suffix: IconButton(
-                  icon: Icon(
-                      _hidden ? Icons.visibility_off : Icons.visibility),
+                  icon: Icon(_hidden ? Icons.visibility_off : Icons.visibility),
                   onPressed: () => setState(() => _hidden = !_hidden),
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () async {
+                    final resetPhone = await Navigator.of(context).push<String>(
+                      MaterialPageRoute(
+                        builder: (_) => ForgotPasswordScreen(
+                          initialPhone: _phone.text.trim(),
+                        ),
+                      ),
+                    );
+                    if (resetPhone != null && resetPhone.isNotEmpty && mounted) {
+                      _phone.text = resetPhone;
+                      _password.clear();
+                      setState(() => _error = '');
+                    }
+                  },
+                  child: const Text('Quên mật khẩu?'),
                 ),
               ),
               if (_error.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Text(_error,
-                    style: const TextStyle(
-                        fontSize: 13, color: AppColors.error)),
+                Text(
+                  _error,
+                  style: const TextStyle(fontSize: 13, color: AppColors.error),
+                ),
               ],
               const SizedBox(height: 24),
               FilledButton(
@@ -110,7 +136,9 @@ class _SignInScreenState extends State<SignInScreen> {
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2.5, color: Colors.white),
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
                       )
                     : const Text('Đăng nhập'),
               ),
@@ -118,15 +146,18 @@ class _SignInScreenState extends State<SignInScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Chưa có tài khoản?',
-                      style: TextStyle(color: AppColors.muted)),
+                  const Text(
+                    'Chưa có tài khoản?',
+                    style: TextStyle(color: AppColors.muted),
+                  ),
                   TextButton(
                     onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                          builder: (_) => const SignUpScreen()),
+                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
                     ),
-                    child: const Text('Đăng ký ngay',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Đăng ký ngay',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ],
               ),

@@ -3,15 +3,20 @@ import 'package:provider/provider.dart';
 
 import '../providers/order_provider.dart';
 import '../theme.dart';
+import '../utils.dart';
+import '../widgets/order_actions.dart';
+import 'order_detail_screen.dart';
 
-Color _statusColor(String status) {
+Color statusColor(String status) {
   switch (status) {
     case 'Hoàn thành':
       return AppColors.success;
     case 'Đang pha chế':
       return AppColors.warning;
+    case 'Đã hủy':
+      return AppColors.muted;
     default:
-      return const Color.fromARGB(255, 0, 0, 0);
+      return AppColors.brown;
   }
 }
 
@@ -45,66 +50,155 @@ class OrdersScreen extends StatelessWidget {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: orders.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (_, i) {
                 final o = orders[i];
-                return Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.line),
+                return GestureDetector(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => OrderDetailScreen(orderId: o.id),
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.line),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              o.code,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.text,
+                              ),
+                            ),
+                            Text(
+                              o.status,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: statusColor(o.status),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${o.timeText}  •  ${o.fulfillment.label}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                        if (o.pickupText.isNotEmpty)
                           Text(
-                            o.code,
+                            o.pickupText,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.text,
+                              color: AppColors.warning,
                             ),
                           ),
+                        const SizedBox(height: 6),
+                        Text(
+                          o.summary,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: AppColors.dark,
+                          ),
+                        ),
+                        if (o.discount > 0) ...[
+                          const SizedBox(height: 4),
                           Text(
-                            o.status,
-                            style: TextStyle(
+                            'Đã giảm: ${formatMoney(o.discount)}',
+                            style: const TextStyle(
                               fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: _statusColor(o.status),
+                              color: AppColors.success,
                             ),
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        o.timeText,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.muted,
+                        const SizedBox(height: 6),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              o.totalText,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.brown,
+                              ),
+                            ),
+                            const Row(
+                              children: [
+                                Text(
+                                  'Chi tiết',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.chevron_right,
+                                  size: 18,
+                                  color: AppColors.muted,
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        o.summary,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.dark,
+                        if (o.rating > 0) ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              for (var s = 1; s <= 5; s++)
+                                Icon(
+                                  s <= o.rating
+                                      ? Icons.star
+                                      : Icons.star_border,
+                                  size: 18,
+                                  color: AppColors.warning,
+                                ),
+                            ],
+                          ),
+                        ],
+                        Wrap(
+                          alignment: WrapAlignment.end,
+                          children: [
+                            if (o.canCancel)
+                              TextButton(
+                                onPressed: () => cancelOrder(context, o),
+                                child: const Text(
+                                  'Hủy đơn',
+                                  style: TextStyle(color: AppColors.error),
+                                ),
+                              ),
+                            if (o.canReview)
+                              TextButton.icon(
+                                onPressed: () => reviewOrder(context, o),
+                                icon: const Icon(Icons.star_outline, size: 18),
+                                label: const Text('Đánh giá'),
+                              ),
+                            if (o.items.isNotEmpty)
+                              TextButton.icon(
+                                onPressed: () => reorderOrder(context, o),
+                                icon: const Icon(Icons.replay, size: 18),
+                                label: const Text('Đặt lại'),
+                              ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        o.totalText,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.brown,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
               },

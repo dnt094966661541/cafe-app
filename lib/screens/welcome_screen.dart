@@ -31,11 +31,14 @@ class WelcomeScreen extends StatelessWidget {
                       child: const Text('☕', style: TextStyle(fontSize: 64)),
                     ),
                     const SizedBox(height: 14),
-                    const Text('Cà Phê App',
-                        style: TextStyle(
-                            fontSize: 34,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white)),
+                    const Text(
+                      'Cà Phê App',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                     const SizedBox(height: 14),
                     const Text(
                       'Đặt đồ uống nhanh chóng,\nkhông cần xếp hàng chờ gọi món',
@@ -50,9 +53,9 @@ class WelcomeScreen extends StatelessWidget {
                   backgroundColor: AppColors.cream,
                   foregroundColor: AppColors.dark,
                 ),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SignInScreen()),
-                ),
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const SignInScreen())),
                 child: const Text('Đăng nhập'),
               ),
               const SizedBox(height: 12),
@@ -61,9 +64,9 @@ class WelcomeScreen extends StatelessWidget {
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Colors.white, width: 1.5),
                 ),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const SignUpScreen()),
-                ),
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const SignUpScreen())),
                 child: const Text('Tạo tài khoản mới'),
               ),
             ],

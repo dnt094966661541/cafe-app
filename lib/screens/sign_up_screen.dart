@@ -39,7 +39,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       setState(() => _error = 'Vui lòng nhập họ tên');
       return;
     }
-    if (!phoneRegex.hasMatch(phone)) {
+    if (!isValidPhone(phone)) {
       setState(() => _error = 'Số điện thoại không hợp lệ (ví dụ: 0901234567)');
       return;
     }
@@ -57,8 +57,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _busy = true;
     });
 
-    final result =
-        await context.read<AuthProvider>().signUp(name, phone, pass);
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await context.read<AuthProvider>().signUp(name, phone, pass);
     if (!mounted) return;
     setState(() => _busy = false);
 
@@ -67,19 +67,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Cà Phê App'),
-        content: const Text('Đăng ký thành công! Hãy đăng nhập.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
-        ],
-      ),
-    );
-    if (!mounted) return;
-    Navigator.of(context).pop(); // quay lại trang trước
+    // Đăng ký thành công đã tự đăng nhập: đóng các trang phủ phía trên.
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Đăng ký thành công! Chào $name'),
+          duration: const Duration(milliseconds: 2000),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.dark,
+        ),
+      );
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
@@ -92,19 +91,25 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Tạo tài khoản',
-                  style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.dark)),
+              const Text(
+                'Tạo tài khoản',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.dark,
+                ),
+              ),
               const SizedBox(height: 6),
-              const Text('Chỉ mất vài giây để bắt đầu đặt món',
-                  style: TextStyle(fontSize: 14, color: AppColors.muted)),
+              const Text(
+                'Chỉ mất vài giây để bắt đầu đặt món',
+                style: TextStyle(fontSize: 14, color: AppColors.muted),
+              ),
               const SizedBox(height: 20),
               AppTextField(
-                  label: 'Họ và tên',
-                  controller: _name,
-                  hint: 'Nguyễn Văn A'),
+                label: 'Họ và tên',
+                controller: _name,
+                hint: 'Nguyễn Văn A',
+              ),
               const SizedBox(height: 14),
               AppTextField(
                 label: 'Số điện thoại',
@@ -129,9 +134,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               if (_error.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Text(_error,
-                    style: const TextStyle(
-                        fontSize: 13, color: AppColors.error)),
+                Text(
+                  _error,
+                  style: const TextStyle(fontSize: 13, color: AppColors.error),
+                ),
               ],
               const SizedBox(height: 24),
               FilledButton(
@@ -141,7 +147,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2.5, color: Colors.white),
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
                       )
                     : const Text('Đăng ký'),
               ),

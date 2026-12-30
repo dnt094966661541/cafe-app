@@ -6,18 +6,28 @@ import '../theme.dart';
 
 class _Slide {
   const _Slide(this.icon, this.title, this.desc);
+
   final String icon;
   final String title;
   final String desc;
 }
 
 const _slides = [
-  _Slide('☕', 'Đặt món dễ dàng',
-      'Chọn đồ uống yêu thích ngay trên điện thoại, không cần xếp hàng chờ gọi món.'),
-  _Slide('🧾', 'Theo dõi đơn hàng',
-      'Biết ngay đơn của bạn đang được pha chế hay đã sẵn sàng để nhận.'),
-  _Slide('📊', 'Quản lý quán tiện lợi',
-      'Chủ quán quản lý thực đơn và đơn hàng của quán trong cùng một ứng dụng.'),
+  _Slide(
+    '☕',
+    'Đặt món dễ dàng',
+    'Chọn đồ uống yêu thích ngay trên điện thoại, không cần xếp hàng chờ gọi món.',
+  ),
+  _Slide(
+    '🧾',
+    'Theo dõi đơn hàng',
+    'Biết ngay đơn của bạn đang được pha chế hay đã sẵn sàng để nhận.',
+  ),
+  _Slide(
+    '📊',
+    'Quản lý quán tiện lợi',
+    'Chủ quán quản lý thực đơn và đơn hàng của quán trong cùng một ứng dụng.',
+  ),
 ];
 
 class OnboardingScreen extends StatefulWidget {
@@ -68,8 +78,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ? const SizedBox.shrink()
                       : TextButton(
                           onPressed: _finish,
-                          child: const Text('Bỏ qua',
-                              style: TextStyle(color: AppColors.muted)),
+                          child: const Text(
+                            'Bỏ qua',
+                            style: TextStyle(color: AppColors.muted),
+                          ),
                         ),
                 ),
               ),
@@ -91,23 +103,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             color: AppColors.cream,
                             shape: BoxShape.circle,
                           ),
-                          child: Text(s.icon,
-                              style: const TextStyle(fontSize: 84)),
+                          child: Text(
+                            s.icon,
+                            style: const TextStyle(fontSize: 84),
+                          ),
                         ),
                         const SizedBox(height: 28),
-                        Text(s.title,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.dark)),
+                        Text(
+                          s.title,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.dark,
+                          ),
+                        ),
                         const SizedBox(height: 12),
-                        Text(s.desc,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontSize: 16,
-                                height: 1.4,
-                                color: AppColors.muted)),
+                        Text(
+                          s.desc,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            height: 1.4,
+                            color: AppColors.muted,
+                          ),
+                        ),
                       ],
                     );
                   },
